@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}My posts - AIWAF{% endblock %}
+{% block content %}
+
+<section class="section" style="border-top: none; padding-top: 64px;">
+  <div class="section-head">
+    <div class="section-eyebrow">BLOG</div>
+    <h2>Your posts</h2>
+    <p>Everything you've written, published or still in draft.</p>
+  </div>
+
+  <div style="max-width: 760px; margin: 0 auto 24px; text-align: center;">
+    <a href="{% url 'blog:post_create' %}" class="btn btn-primary btn-small">Write a new post</a>
+  </div>
+
+  <div class="blog-list" style="max-width: 760px; margin: 0 auto;">
+    {% for post in posts %}
+    <div class="blog-card" style="cursor: default;">
+      <div class="blog-card-date">
+        {% if post.is_published %}
+          <span class="status-badge status-published">Published</span> &middot; {{ post.published_at|date:"M j, Y" }}
+        {% elif post.is_pending %}
+          <span class="status-badge status-pending">Pending review</span>
+        {% else %}
+          <span class="status-badge status-draft">Draft</span>
+        {% endif %}
+      </div>
+      <h3>{{ post.title }}</h3>
+      {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
+      <div style="display: flex; gap: 14px; margin-top: 8px;">
+        <a href="{% url 'blog:post_edit' post.slug %}" style="color: var(--link); font-size: 13px;">Edit</a>
+        <a href="{% url 'blog:detail' post.slug %}" style="color: var(--link); font-size: 13px;">{% if post.is_published %}View{% else %}Preview{% endif %}</a>
+      </div>
+    </div>
+    {% empty %}
+    <div class="blog-empty">You haven't written anything yet. <a href="{% url 'blog:post_create' %}" style="color: var(--link);">Write your first post</a>.</div>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}

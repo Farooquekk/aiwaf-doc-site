@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Versions - AIWAF{% endblock %}
+{% block content %}
+
+<section class="section" style="border-top: none; padding-top: 64px;">
+  <div class="section-head">
+    <div class="section-eyebrow">RELEASES</div>
+    <h2 style="font-size:34px;">Every version of AIWAF.</h2>
+    <p>Pick the release that fits your setup. v2 is recommended for new installs.</p>
+  </div>
+
+  {% for r in releases %}
+  <div class="release-card spotlight-card">
+    <div class="release-card-head">
+      <span class="ver">{{ r.version }}</span>
+      <span class="status {% if r.status == 'current' %}current{% elif r.status == 'dev' %}dev{% endif %}">{{ r.status_label }}</span>
+    </div>
+    <p class="summary">{{ r.summary }}</p>
+    <div class="release-card-body">
+      <ul class="changelog-list">
+        {% for item in r.items %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+      <div class="release-card-actions">
+        {% if r.install %}
+        <div class="mini-install">$ {{ r.install }}</div>
+        {% else %}
+        <div class="mini-install" style="color: var(--text-dim);">not yet released</div>
+        {% endif %}
+        <a href="{% url 'docs:index' %}" class="btn btn-ghost btn-small" style="justify-content:center;">Read the docs</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="section reveal">
+  <div class="section-head">
+    <div class="section-eyebrow">COMPARE</div>
+    <h2>What changes between versions.</h2>
+    <p>A quick look at which capabilities are available in each release.</p>
+  </div>
+  <div class="compare-table-wrap">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Capability</th>
+          <th>v1.0.0</th>
+          <th>v2.0.0</th>
+          <th>v3.0.0</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in comparison_rows %}
+        <tr>
+          <td>{{ row.0 }}</td>
+          <td class="{% if row.1 %}yes{% else %}no{% endif %}">{% if row.1 %}✓{% else %}-{% endif %}</td>
+          <td class="{% if row.2 %}yes{% else %}no{% endif %}">{% if row.2 %}✓{% else %}-{% endif %}</td>
+          <td class="{% if row.3 %}yes{% else %}no{% endif %}">{% if row.3 %}✓{% else %}-{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}

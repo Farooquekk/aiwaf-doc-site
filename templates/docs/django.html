@@ -1,0 +1,57 @@
+{% extends "docs/_base.html" %}
+{% block title %}Django Guide - AIWAF{% endblock %}
+{% block docs_content %}
+
+<h1>Django integration</h1>
+<p class="docs-lede">AIWAF integrates directly into Django via standard middleware to inspect incoming traffic with
+    rule-based heuristics and ML models before requests reach your views.</p>
+
+<h2>Basic setup</h2>
+<p>Add the middleware to your <code>settings.py</code>:</p>
+<div class="code-block">
+    <pre><code>MIDDLEWARE = [
+    "aiwaf.django_middleware.DjangoAIWAFMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]</code></pre>
+</div>
+
+<h2>Configuration</h2>
+<p>Configure AIWAF behavior directly in <code>settings.py</code>:</p>
+<div class="code-block">
+    <pre><code>AIWAF_BLOCK_THRESHOLD = 0.85
+AIWAF_DRY_RUN = False
+AIWAF_LOG_PATH = "logs/aiwaf_traffic.jsonl"
+AIWAF_WHITELIST_PATHS = [
+    "/health/",
+    "/static/",
+    "/media/",
+]</code></pre>
+</div>
+
+<h2>Middleware ordering</h2>
+<p>Place AIWAF at the top of your <code>MIDDLEWARE</code> list so malicious requests are intercepted before session
+    decoding, authentication, or view resolution occur:</p>
+<div class="code-block">
+    <pre><code>MIDDLEWARE = [
+    "aiwaf.django_middleware.DjangoAIWAFMiddleware",  # first - runs outermost
+    "django.middleware.security.SecurityMiddleware",
+    # ... remaining middleware
+]</code></pre>
+</div>
+
+<div class="callout info">
+    Django processes middleware from top to bottom on incoming requests. Placing AIWAF first ensures blocked payloads
+    never trigger expensive database lookups or view handlers.
+</div>
+
+<h2>Performance considerations</h2>
+<p>Model inference runs synchronously during the request phase, adding roughly 2–8ms per request on typical workloads.
+    Enable <code>AIWAF_DRY_RUN = True</code> during staging to audit traffic logs without rejecting traffic.</p>
+
+{% endblock %}

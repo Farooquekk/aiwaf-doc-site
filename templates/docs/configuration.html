@@ -1,0 +1,33 @@
+{% extends "docs/_base.html" %}
+{% block title %}Configuration - AIWAF{% endblock %}
+{% block docs_content %}
+
+<h1>Configuration reference</h1>
+<p class="docs-lede">All options can be set as middleware arguments or environment variables. Environment variables take the prefix <code>AIWAF_</code>.</p>
+
+<h2>Core options</h2>
+<table>
+  <thead><tr><th>Option</th><th>Env var</th><th>Default</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>rate_limit</code></td><td><code>AIWAF_RATE_LIMIT</code></td><td>120</td><td>Max requests per minute per IP</td></tr>
+    <tr><td><code>ml_threshold</code></td><td><code>AIWAF_ML_THRESHOLD</code></td><td>0.85</td><td>Anomaly score cutoff (0-1) to block a request</td></tr>
+    <tr><td><code>exclude_paths</code></td><td><code>AIWAF_EXCLUDE_PATHS</code></td><td><code>[]</code></td><td>Glob patterns skipped entirely by the pipeline</td></tr>
+    <tr><td><code>block_mode</code></td><td><code>AIWAF_BLOCK_MODE</code></td><td><code>enforce</code></td><td><code>enforce</code> blocks; <code>log</code> only records verdicts</td></tr>
+    <tr><td><code>ip_blocklist</code></td><td><code>AIWAF_IP_BLOCKLIST</code></td><td><code>[]</code></td><td>Static list of IPs to reject outright</td></tr>
+  </tbody>
+</table>
+
+<h2>Backing store</h2>
+<p>Rate limiting and IP reputation state need somewhere to live. In-process memory works for a single instance; for anything running more than one worker, point AIWAF at Redis:</p>
+<div class="code-block"><pre><code>AIWAF_REDIS_URL=redis://localhost:6379/1</code></pre></div>
+
+<h2>Training your own model</h2>
+<p>The default classifier is trained on the hybrid CSIC 2010 + synthetic dataset. To fine-tune on your own traffic:</p>
+<div class="code-block"><pre><code>aiwaf train --logs ./access.log --output ./model.pkl
+app.add_middleware(AIWAFASGIMiddleware, model_path="./model.pkl")</code></pre></div>
+
+<div class="callout warning">
+  Training on your own traffic requires at least a few thousand labeled requests to be reliable. With less data than that, the default model will outperform a custom one.
+</div>
+
+{% endblock %}

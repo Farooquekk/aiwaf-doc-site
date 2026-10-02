@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<section class="hero">
+  <div>
+    <div class="hero-eyebrow"><span class="dot"></span> open source · pip install ai-based-waf</div>
+    <h1>Stop attacks before your app<br>ever sees the request.</h1>
+    <p class="subhead">AIWAF integrates as native middleware for Flask, Django, and FastAPI (v1), or deploys via Docker
+      as a language-agnostic reverse proxy to inspect and protect any web stack (v2).</p>
+
+    <div class="install-pill border-beam">
+      <span><span class="dollar">$</span><span class="cmd">pip install ai-based-waf</span></span>
+      <button x-data
+        @click="navigator.clipboard.writeText('pip install ai-based-waf'); $el.innerText='copied'; setTimeout(() => $el.innerText='copy', 1500)">copy</button>
+    </div>
+
+    <div class="cta-row">
+      <a href="{% url 'docs:quickstart' %}" class="btn btn-primary">Read the quickstart</a>
+      <a href="https://github.com/Farooquekk/ai-based-waf" class="btn btn-ghost">Source on GitHub</a>
+    </div>
+  </div>
+
+  <div class="hero-video-frame video-frame"
+    style="height: auto !important; min-height: 0 !important; padding: 0 !important; background: transparent !important; border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); align-self: center;">
+    <video autoplay muted loop playsinline preload="auto"
+      style="width: 100%; height: 100%; object-fit: cover; display: block;">
+      <source src="{% static 'videos/attack_aiwaf_video.mp4' %}" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+  </div>
+</section>
+
+<section class="section reveal">
+  <div class="section-head">
+    <div class="section-eyebrow">ATTACK COVERAGE</div>
+    <h2>What gets blocked, by default.</h2>
+    <p>A sample of the 11 attack types AIWAF catches out of the box - full list in the <a
+        href="{% url 'docs:attacks' %}" style="color: var(--link);">attack coverage reference</a>.</p>
+  </div>
+  <div class="attack-type-grid">
+    <div class="attack-type-card spotlight-card">
+      <div class="kind">BLOCKED</div>
+      <h4>SQL Injection</h4>
+      <p>Detects tautologies, UNION-based extraction, and blind SQLi timing patterns in query params and form bodies.
+      </p>
+    </div>
+    <div class="attack-type-card spotlight-card">
+      <div class="kind">BLOCKED</div>
+      <h4>Cross-Site Scripting</h4>
+      <p>Flags inline scripts, event-handler injection, and encoded payloads before they reach your templates.</p>
+    </div>
+    <div class="attack-type-card spotlight-card">
+      <div class="kind">BLOCKED</div>
+      <h4>Path Traversal</h4>
+      <p>Catches directory-climbing sequences aimed at reading files outside the intended app root.</p>
+    </div>
+    <div class="attack-type-card spotlight-card">
+      <div class="kind">BLOCKED</div>
+      <h4>SSRF</h4>
+      <p>Stops requests crafted to make your server call internal services or cloud metadata endpoints.</p>
+    </div>
+    <div class="attack-type-card spotlight-card">
+      <div class="kind">BLOCKED</div>
+      <h4>Command Injection</h4>
+      <p>Blocks shell metacharacters and command-chaining attempts in any user-supplied field.</p>
+    </div>
+    <div class="attack-type-card spotlight-card">
+      <div class="kind">BLOCKED</div>
+      <h4>Unknown pattern</h4>
+      <p>IsolationForest flags traffic that matches no known signature but still deviates from your app's baseline.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal">
+  <div class="section-head" style="margin: 0 auto 40px; text-align: center; max-width: 640px;">
+    <div class="section-eyebrow" style="text-align:center;">SEE IT IN ACTION</div>
+    <h2>Watch it block a live attack.</h2>
+  </div>
+  <div class="video-frame">
+    <div class="video-frame-content">
+      <div class="play-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+      </div>
+      <div class="label">Demo video coming soon</div>
+      <div class="sub">walkthrough: install → attack → block → dashboard</div>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal">
+  <div class="metrics-strip">
+    <div class="metric spotlight-card">
+      <div class="num">94.4%</div>
+      <div class="label">detection accuracy on held-out attack traffic</div>
+    </div>
+    <div class="metric spotlight-card">
+      <div class="num">2-8ms</div>
+      <div class="label">added latency per request</div>
+    </div>
+    <div class="metric spotlight-card">
+      <div class="num">11</div>
+      <div class="label">attack types covered out of the box</div>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal">
+  <div class="section-head">
+    <div class="section-eyebrow">DEFENSE IN DEPTH</div>
+    <h2>Twelve layers, in the order they run.</h2>
+    <p>Each request passes through these checks in sequence. Cheap checks run first so most legitimate traffic never
+      reaches the ML layer.</p>
+  </div>
+  <div class="layer-list">
+    <div class="layer-row">
+      <span class="num">01-03</span>
+      <span class="name">IP reputation &amp; rate limiting</span>
+      <span class="desc">Blocklisted IPs and burst traffic are rejected before any parsing happens - the cheapest checks
+        run first.</span>
+    </div>
+    <div class="layer-row">
+      <span class="num">04-07</span>
+      <span class="name">Signature rule engine</span>
+      <span class="desc">Pattern matching for known SQLi, XSS, command injection, path traversal, and Log4Shell-style
+        payloads.</span>
+    </div>
+    <div class="layer-row">
+      <span class="num">08-10</span>
+      <span class="name">Protocol &amp; schema checks</span>
+      <span class="desc">Validates JWTs, GraphQL query shape, and REST payload structure against what your app actually
+        expects.</span>
+    </div>
+    <div class="layer-row">
+      <span class="num">11</span>
+      <span class="name">Hybrid ML classifier</span>
+      <span class="desc">Random Forest scores requests against 75+ extracted features, trained on the hybrid CSIC +
+        synthetic dataset.</span>
+    </div>
+    <div class="layer-row">
+      <span class="num">12</span>
+      <span class="name">Autoencoder + IsolationForest anomaly detection</span>
+      <span class="desc">Trained on your app's own normal traffic - the autoencoder's reconstruction error and
+        IsolationForest together flag zero-day patterns that don't match known attacks but still don't belong.</span>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal">
+  <div class="section-head">
+    <div class="section-eyebrow">RELEASES</div>
+    <h2>Where the project stands.</h2>
+    <p>V1 and V2 are stable and in production use. V3 adds adaptive learning.</p>
+  </div>
+  <div class="changelog">
+    <div class="changelog-row spotlight-card">
+      <div class="changelog-row-head">
+        <span class="ver">v2.0.0</span>
+        <span class="status current">current</span>
+      </div>
+      <ul class="changelog-list">
+        <li>Hybrid dataset - CSIC 2010 combined with synthetic attack traffic</li>
+        <li>12-layer defense pipeline</li>
+        <li>IsolationForest anomaly detection</li>
+        <li>Attack type identification in block responses</li>
+      </ul>
+    </div>
+    <div class="changelog-row spotlight-card">
+      <div class="changelog-row-head">
+        <span class="ver">v1.0.0</span>
+        <span class="status">stable</span>
+      </div>
+      <ul class="changelog-list">
+        <li>Trained on CSIC 2010 dataset - 5 classifier models</li>
+        <li>Rule-based engine for known signatures</li>
+        <li>Flask and FastAPI middleware</li>
+      </ul>
+    </div>
+    <div class="changelog-row spotlight-card">
+      <div class="changelog-row-head">
+        <span class="ver">v3.0.0</span>
+        <span class="status dev">in development - targeting 2027</span>
+      </div>
+      <ul class="changelog-list">
+        <li>GeoIP-based rules</li>
+        <li>Dynamic learning from live traffic</li>
+        <li>Request fingerprinting</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

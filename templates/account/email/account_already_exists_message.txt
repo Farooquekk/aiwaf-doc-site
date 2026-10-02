@@ -1,0 +1,11 @@
+Hello from AI-BASED-WAF,
+
+You or someone else tried to sign up using:
+{{ email }}
+
+An account with this email already exists. If you have forgotten your password, reset it here:
+{{ password_reset_url }}
+
+---
+AI-BASED WEB APPLICATION FIREWALL
+Automated Notification - Please do not reply directly to this email.

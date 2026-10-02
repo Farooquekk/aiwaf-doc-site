@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Demo - AIWAF{% endblock %}
+{% block content %}
+<section class="section" style="border-top: none; padding-top: 64px;">
+  <div class="section-head">
+    <div class="section-eyebrow">DEMO</div>
+    <h2>See it block a live attack.</h2>
+    <p>Full interactive playground coming soon. For now, watch the walkthrough on the <a href="{% url 'core:homepage' %}" style="color: var(--link);">homepage</a>.</p>
+  </div>
+  <div class="video-frame">
+    <div class="video-frame-content">
+      <div class="play-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+      <div class="label">Demo video coming soon</div>
+      <div class="sub">walkthrough: install → attack → block → dashboard</div>
+    </div>
+  </div>
+</section>
+{% endblock %}

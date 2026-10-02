@@ -1,0 +1,40 @@
+{% extends "docs/_base.html" %}
+{% block title %}FastAPI Guide - AIWAF{% endblock %}
+{% block docs_content %}
+
+<h1>FastAPI integration</h1>
+<p class="docs-lede">AIWAF ships a pure ASGI middleware for FastAPI, so it works with async routes, WebSockets excluded, and Starlette's full middleware stack.</p>
+
+<h2>Basic setup</h2>
+<div class="code-block"><pre><code>from fastapi import FastAPI
+from aiwaf import AIWAFASGIMiddleware
+
+app = FastAPI()
+app.add_middleware(AIWAFASGIMiddleware)
+
+@app.get("/")
+async def root():
+    return {"status": "protected"}</code></pre></div>
+
+<h2>Passing configuration</h2>
+<div class="code-block"><pre><code>app.add_middleware(
+    AIWAFASGIMiddleware,
+    rate_limit=100,
+    ml_threshold=0.85,
+    exclude_paths=["/healthz", "/docs", "/openapi.json"],
+)</code></pre></div>
+
+<h2>Middleware ordering</h2>
+<p>Add AIWAF before your CORS or auth middleware so malicious requests are rejected before they reach any application logic:</p>
+<div class="code-block"><pre><code>app.add_middleware(AIWAFASGIMiddleware)   # first - runs outermost
+app.add_middleware(CORSMiddleware, allow_origins=["*"])
+app.add_middleware(AuthMiddleware)</code></pre></div>
+
+<div class="callout info">
+  Starlette middleware runs in reverse registration order on the request path. Registering AIWAF first means it's the outermost layer and sees the raw request first.
+</div>
+
+<h2>Async considerations</h2>
+<p>The ML classifier and IsolationForest layers run in a thread pool executor so they don't block the event loop. On a typical deployment this adds 2-8ms per request - see the <a href="{% url 'core:homepage' %}">homepage</a> benchmarks for details.</p>
+
+{% endblock %}

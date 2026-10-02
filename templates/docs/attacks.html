@@ -1,0 +1,35 @@
+{% extends "docs/_base.html" %}
+{% block title %}Attack Coverage - AIWAF{% endblock %}
+{% block docs_content %}
+
+<h1>Attack coverage</h1>
+<p class="docs-lede">What AIWAF catches, which layer catches it, and which version added support.</p>
+
+<div class="attack-table-wrap">
+  <table class="attack-table">
+    <thead>
+      <tr>
+        <th>Attack type</th>
+        <th>Detection layer</th>
+        <th>v1.0.0</th>
+        <th>v2.0.0</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for name, layer, v1, v2 in coverage %}
+      <tr>
+        <td>{{ name }}</td>
+        <td><code>{{ layer }}</code></td>
+        <td class="{% if v1 %}yes{% else %}no{% endif %}">{% if v1 %}✓{% else %}-{% endif %}</td>
+        <td class="{% if v2 %}yes{% else %}no{% endif %}">{% if v2 %}✓{% else %}-{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="callout info" style="margin-top: 24px;">
+  Anything not caught by a signature rule still passes through the IsolationForest anomaly layer in v2 - it doesn't need to match a known pattern to get flagged, only to look statistically unlike your app's normal traffic.
+</div>
+
+{% endblock %}

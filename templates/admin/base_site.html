@@ -1,0 +1,171 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:"AIWAF Admin" }}{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --aiwaf-accent: #111827;
+    }
+    #header { background: #0b0f16; color: #fff; }
+    #header a:link, #header a:visited { color: #fff; }
+    #branding h1 a { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    #branding h1 a::before {
+      content: "\F614"; font-family: "bootstrap-icons"; font-size: 18px;
+    }
+    div.breadcrumbs { background: var(--darkened-bg); color: var(--body-quiet-color); border-bottom: 1px solid var(--hairline-color); }
+    div.breadcrumbs a { color: var(--body-quiet-color); }
+    .module h2, .module caption, .inline-group h2 { background: #111827; }
+    a:link, a:visited { color: var(--link-fg); }
+    .button, input[type=submit], input[type=button], .submit-row input, a.button {
+      background: #111827; border-radius: 6px;
+    }
+    .button:hover, input[type=submit]:hover { background: #1f2937; }
+    body.dashboard #content { background: var(--body-bg); }
+    /* Django's own base.css hardcodes .dashboard #content { width: 600px; } for the old
+       plain admin index page. Our dashboard needs full width - cancel that out explicitly. */
+    .dashboard #content { width: auto !important; }
+
+    .aiwaf-dashboard { margin-bottom: 24px; color: var(--body-fg); }
+    .aiwaf-card {
+      border: 1px solid var(--border-color); border-radius: 10px;
+      background: var(--body-bg); padding: 18px 20px; height: 100%;
+      border-left-width: 4px; border-left-color: var(--border-color);
+      transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+    }
+    .aiwaf-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+    .aiwaf-card.aiwaf-card-alert { border-color: #d97706; background: rgba(217,119,6,0.08); }
+    .aiwaf-card.aiwaf-card-alert .bi { color: #d97706; }
+    .aiwaf-card .bi { font-size: 22px; color: var(--body-quiet-color); }
+    .aiwaf-card .aiwaf-stat-value { font-size: 26px; font-weight: 700; color: var(--body-fg); line-height: 1.2; }
+    .aiwaf-card .aiwaf-stat-label { font-size: 12.5px; color: var(--body-quiet-color); margin-top: 2px; }
+    .aiwaf-health-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--hairline-color); }
+    .aiwaf-health-row:last-child { border-bottom: none; }
+    .aiwaf-health-label { font-weight: 500; color: var(--body-fg); font-size: 13.5px; }
+    .aiwaf-health-detail { font-size: 12px; color: var(--body-quiet-color); }
+    .aiwaf-pill { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+    .aiwaf-pill-ok { background: rgba(22,163,74,0.15); color: #16a34a; }
+    .aiwaf-pill-warn { background: rgba(180,131,0,0.15); color: #b48300; }
+    .aiwaf-pill-fail { background: rgba(220,38,38,0.15); color: #dc2626; }
+    .aiwaf-section-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: var(--body-quiet-color); margin-bottom: 12px; }
+    .aiwaf-chart-wrap { position: relative; height: 260px; width: 100%; margin-top: 8px; }
+
+    /* Recently registered table */
+    .aiwaf-table { width: 100%; border-collapse: collapse; font-size: 13.5px; color: var(--body-fg); }
+    .aiwaf-table th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.3px;
+      color: var(--body-quiet-color); font-weight: 600; padding: 0 10px 10px; border-bottom: 1px solid var(--border-color); }
+    .aiwaf-table td { padding: 10px; border-bottom: 1px solid var(--hairline-color); vertical-align: middle; }
+    .aiwaf-table tr:last-child td { border-bottom: none; }
+    .aiwaf-table tr { transition: background 100ms ease; }
+    .aiwaf-table tbody tr:hover { background: var(--darkened-bg); }
+    .aiwaf-table a { text-decoration: none; font-weight: 600; }
+    .aiwaf-view-all { font-size: 12.5px; font-weight: 600; text-decoration: none; }
+    .aiwaf-view-all:hover { text-decoration: underline; }
+
+    /* Badges - light-mode-safe solid colors by default (matches Django's own convention
+       of light-first, dark-override), translucent pastel variants only under dark mode. */
+    .aiwaf-badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+    .aiwaf-badge-blue { background: #dbeafe; color: #1d4ed8; }
+    .aiwaf-badge-violet { background: #ede9fe; color: #6d28d9; }
+    .aiwaf-badge-slate { background: #f1f5f9; color: #475569; }
+    .aiwaf-badge-green { background: #dcfce7; color: #16a34a; }
+    .aiwaf-badge-amber { background: #fef3c7; color: #b45309; }
+    html[data-theme="dark"] .aiwaf-badge-blue { background: rgba(37,99,235,0.18); color: #93c5fd; }
+    html[data-theme="dark"] .aiwaf-badge-violet { background: rgba(124,58,237,0.18); color: #c4b5fd; }
+    html[data-theme="dark"] .aiwaf-badge-slate { background: rgba(100,116,139,0.22); color: #cbd5e1; }
+    html[data-theme="dark"] .aiwaf-badge-green { background: rgba(22,163,74,0.18); color: #86efac; }
+    html[data-theme="dark"] .aiwaf-badge-amber { background: rgba(180,131,0,0.18); color: #fcd34d; }
+    @media (prefers-color-scheme: dark) {
+      html[data-theme="auto"] .aiwaf-badge-blue { background: rgba(37,99,235,0.18); color: #93c5fd; }
+      html[data-theme="auto"] .aiwaf-badge-violet { background: rgba(124,58,237,0.18); color: #c4b5fd; }
+      html[data-theme="auto"] .aiwaf-badge-slate { background: rgba(100,116,139,0.22); color: #cbd5e1; }
+      html[data-theme="auto"] .aiwaf-badge-green { background: rgba(22,163,74,0.18); color: #86efac; }
+      html[data-theme="auto"] .aiwaf-badge-amber { background: rgba(180,131,0,0.18); color: #fcd34d; }
+    }
+
+    /* Manage cards */
+    .aiwaf-manage-card { border: 1px solid var(--border-color); border-left-width: 4px; border-radius: 10px; background: var(--body-bg);
+      padding: 20px; height: 100%; display: flex; flex-direction: column;
+      transition: transform 120ms ease, box-shadow 120ms ease; }
+    .aiwaf-manage-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+    .aiwaf-manage-icon { font-size: 22px; margin-bottom: 10px; }
+    .aiwaf-manage-card h3 { font-size: 15px; font-weight: 600; margin: 0 0 6px; color: var(--body-fg); }
+    .aiwaf-manage-card p { font-size: 13px; color: var(--body-quiet-color); margin: 0 0 16px; flex-grow: 1; }
+    .aiwaf-manage-btn { display: inline-block; text-align: center; color: #fff !important; font-size: 13px;
+      font-weight: 600; padding: 8px 14px; border-radius: 6px; text-decoration: none; }
+
+    .aiwaf-border-blue { border-left-color: #2563eb; } .aiwaf-text-blue { color: #2563eb; } .aiwaf-bg-blue { background: #2563eb; }
+    .aiwaf-border-violet { border-left-color: #7c3aed; } .aiwaf-text-violet { color: #7c3aed; } .aiwaf-bg-violet { background: #7c3aed; }
+    .aiwaf-border-amber { border-left-color: #d97706; } .aiwaf-text-amber { color: #d97706; } .aiwaf-bg-amber { background: #d97706; }
+    .aiwaf-border-rose { border-left-color: #e11d48; } .aiwaf-text-rose { color: #e11d48; } .aiwaf-bg-rose { background: #e11d48; }
+    .aiwaf-border-teal { border-left-color: #0d9488; } .aiwaf-text-teal { color: #0d9488; } .aiwaf-bg-teal { background: #0d9488; }
+    .aiwaf-border-slate { border-left-color: #475569; } .aiwaf-text-slate { color: #475569; } .aiwaf-bg-slate { background: #475569; }
+
+    /* System links */
+    .aiwaf-system-links { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+    .aiwaf-system-links a { font-size: 13px; color: var(--body-quiet-color); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: color 100ms ease; }
+    .aiwaf-system-links a:hover { color: var(--body-fg); text-decoration: underline; }
+
+    /* Sidebar navigation - permanently dark/branded, matches header, no red */
+    #nav-sidebar {
+      background: #0b0f16;
+      border-right: 1px solid #1f2937;
+      padding-top: 8px;
+    }
+    #nav-sidebar #nav-filter {
+      background: #161b24; color: #e5e7eb; border: 1px solid #2a3140; border-radius: 6px;
+      margin: 0 12px 10px; width: calc(100% - 24px);
+    }
+    #nav-sidebar #nav-filter::placeholder { color: #6b7280; }
+    #nav-sidebar .module { border: none; margin-bottom: 2px; }
+    #nav-sidebar caption { background: transparent; }
+    #nav-sidebar caption a.section {
+      color: #f9fafb; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px;
+      padding: 12px 16px 6px; display: flex; align-items: center; gap: 8px;
+    }
+    #nav-sidebar caption a.section .bi { font-size: 13px; color: #9ca3af; }
+    #nav-sidebar table a { color: #cbd5e1 !important; padding: 8px 16px 8px 34px; display: block; font-size: 13.5px; text-decoration: none; border-radius: 0; transition: background 100ms ease, color 100ms ease; }
+    #nav-sidebar table tr:hover a { background: #1a2130; color: #fff !important; }
+    #nav-sidebar table tr.current-model th a, #nav-sidebar table tr.current-model a {
+      background: #1d4ed8; color: #fff !important; font-weight: 600;
+    }
+    #nav-sidebar .addlink { display: none; }
+    #toggle-nav-sidebar { background: #0b0f16; border-color: #1f2937; }
+    #nav-sidebar, #nav-sidebar + #toggle-nav-sidebar { border-color: #1f2937; }
+    @media (min-width: 767px) {
+      body.dashboard #content { min-height: calc(100vh - 140px); }
+    }
+    /* Login page - force identical field styling regardless of browser/autofill quirks */
+    .login .form-row { display: block; padding: 6px 0; }
+    .login .form-row label { display: block; margin-bottom: 4px; }
+    .login .form-row input#id_username,
+    .login .form-row input#id_password {
+      display: block; width: 100%; box-sizing: border-box; max-width: 100%;
+      background: var(--body-bg); border: 1px solid var(--border-color); color: var(--body-fg);
+      border-radius: 6px; padding: 8px 10px; font-size: 14px;
+    }
+    .login .submit-row { padding: 12px 0 0; }
+    .login .submit-row input {
+      width: 100%; border-radius: 6px; padding: 10px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Changelist / change-form pages - match the branded theme, not stock Django */
+    #changelist, .module { border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
+    #changelist table thead th, .results table thead th { background: #111827 !important; color: #fff; }
+    #changelist table thead th a, #changelist table thead th a:link, #changelist table thead th a:visited { color: #fff; }
+    #changelist-filter { border: 1px solid var(--border-color); border-radius: 8px; background: var(--body-bg); }
+    #changelist-filter h2 { background: #111827; border-radius: 8px 8px 0 0; }
+    .object-tools a, .object-tools a:link { background: #111827; border-radius: 6px; }
+    .object-tools a:hover { background: #1f2937; }
+    fieldset.module { border-radius: 8px; border: 1px solid var(--border-color); }
+    fieldset.module h2 { border-radius: 7px 7px 0 0; }
+    .submit-row { border-radius: 8px; }
+  </style>
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name"><a href="{% url 'admin:index' %}">AIWAF Admin</a></div>
+{% endblock %}

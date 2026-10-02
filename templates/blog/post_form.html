@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}{% if is_new %}Write a post{% else %}Edit post{% endif %} - AIWAF{% endblock %}
+{% block content %}
+
+<section class="section" style="border-top: none; padding-top: 64px;">
+  <div class="section-head">
+    <div class="section-eyebrow">BLOG</div>
+    <h2>{% if is_new %}Write a new post{% else %}Edit post{% endif %}</h2>
+    <p>Markdown is supported in the content field. Uncheck "Publish now" to save this as a draft you can finish later.</p>
+  </div>
+
+  <div class="release-card spotlight-card" style="max-width: 720px; margin: 0 auto;">
+    <form method="post" class="site-form" style="max-width: none;">
+      {% csrf_token %}
+
+      <div class="field">
+        <label for="{{ form.title.id_for_label }}">Title</label>
+        {{ form.title }}
+        {{ form.title.errors }}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.excerpt.id_for_label }}">Excerpt</label>
+        {{ form.excerpt }}
+        {{ form.excerpt.errors }}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.content.id_for_label }}">Content (Markdown)</label>
+        <div class="md-toolbar" id="mdToolbar">
+          <button type="button" data-md="h1" title="Heading 1"><strong>H1</strong></button>
+          <button type="button" data-md="h2" title="Heading 2"><strong>H2</strong></button>
+          <button type="button" data-md="h3" title="Heading 3"><strong>H3</strong></button>
+          <span class="md-toolbar-sep"></span>
+          <button type="button" data-md="bold" title="Bold"><strong>B</strong></button>
+          <button type="button" data-md="italic" title="Italic"><em>I</em></button>
+          <span class="md-toolbar-sep"></span>
+          <button type="button" data-md="link" title="Link">Link</button>
+          <button type="button" data-md="quote" title="Quote">"</button>
+          <button type="button" data-md="code" title="Inline code">&lt;/&gt;</button>
+          <button type="button" data-md="codeblock" title="Code block">{ }</button>
+          <span class="md-toolbar-sep"></span>
+          <button type="button" data-md="ul" title="Bullet list">&bull; List</button>
+          <button type="button" data-md="ol" title="Numbered list">1. List</button>
+        </div>
+        {{ form.content }}
+        {{ form.content.errors }}
+        <p class="md-hint">Use the buttons above, or write Markdown directly - the same format used across every AIWAF post (# for a heading, ## for a subheading, **bold**, etc).</p>
+      </div>
+
+      {% if form.tags.field.queryset.exists %}
+      <div class="field">
+        <label>Tags</label>
+        <div class="tag-checkbox-list">{{ form.tags }}</div>
+        {{ form.tags.errors }}
+      </div>
+      {% endif %}
+
+      <div class="field field-inline">
+        {{ form.publish }}
+        <label for="{{ form.publish.id_for_label }}" class="field-inline-label">{{ form.fields.publish.label }}</label>
+        {{ form.publish.errors }}
+      </div>
+
+      <div style="display: flex; gap: 12px; align-items: center; margin-top: 8px;">
+        <button type="submit" class="btn btn-primary">{% if is_new %}Save post{% else %}Save changes{% endif %}</button>
+        <a href="{% url 'blog:my_posts' %}" class="btn btn-ghost btn-small">Cancel</a>
+        {% if not is_new %}
+          <a href="{% url 'blog:detail' post.slug %}" class="nav-link" style="font-size: 13px;">Preview &rarr;</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var toolbar = document.getElementById('mdToolbar');
+  var textarea = document.getElementById('{{ form.content.id_for_label }}');
+  if (!toolbar || !textarea) { return; }
+
+  function wrapSelection(before, after, placeholder) {
+    after = after === undefined ? before : after;
+    var start = textarea.selectionStart;
+    var end = textarea.selectionEnd;
+    var value = textarea.value;
+    var selected = value.slice(start, end) || placeholder || '';
+    var newValue = value.slice(0, start) + before + selected + after + value.slice(end);
+    textarea.value = newValue;
+    var cursorStart = start + before.length;
+    var cursorEnd = cursorStart + selected.length;
+    textarea.focus();
+    textarea.setSelectionRange(cursorStart, cursorEnd);
+  }
+
+  function linePrefix(prefix, placeholder) {
+    var start = textarea.selectionStart;
+    var end = textarea.selectionEnd;
+    var value = textarea.value;
+    var lineStart = value.lastIndexOf('\n', start - 1) + 1;
+    var selected = value.slice(start, end) || placeholder || '';
+    var newValue = value.slice(0, lineStart) + prefix + value.slice(lineStart, start) + selected + value.slice(end);
+    textarea.value = newValue;
+    var cursorPos = lineStart + prefix.length + (start - lineStart) + selected.length;
+    textarea.focus();
+    textarea.setSelectionRange(cursorPos, cursorPos);
+  }
+
+  var actions = {
+    h1: function () { linePrefix('# ', 'Heading'); },
+    h2: function () { linePrefix('## ', 'Subheading'); },
+    h3: function () { linePrefix('### ', 'Smaller heading'); },
+    bold: function () { wrapSelection('**', '**', 'bold text'); },
+    italic: function () { wrapSelection('*', '*', 'italic text'); },
+    link: function () { wrapSelection('[', '](https://)', 'link text'); },
+    quote: function () { linePrefix('> ', 'Quote'); },
+    code: function () { wrapSelection('`', '`', 'code'); },
+    codeblock: function () { wrapSelection('\n```\n', '\n```\n', 'code here'); },
+    ul: function () { linePrefix('- ', 'List item'); },
+    ol: function () { linePrefix('1. ', 'List item'); }
+  };
+
+  toolbar.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-md]');
+    if (!btn) { return; }
+    e.preventDefault();
+    var action = actions[btn.dataset.md];
+    if (action) { action(); }
+  });
+});
+</script>
+{% endblock %}

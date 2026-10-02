@@ -1,0 +1,24 @@
+{% extends "docs/_base.html" %}
+{% block title %}Documentation - AIWAF{% endblock %}
+{% block docs_content %}
+
+<h1>Documentation</h1>
+<p class="docs-lede">AIWAF is a machine-learning firewall that sits in front of your Flask or FastAPI app. This section covers installation, framework integration, and the full configuration reference.</p>
+
+<h2>How it works</h2>
+<p>AIWAF runs as ASGI/WSGI middleware. Every incoming request passes through a 12-layer pipeline before it reaches your route handlers - IP reputation, rate limiting, signature rules, protocol validation, then the ML classifier and IsolationForest anomaly detector. Requests that fail any layer are rejected with a 403 before your application code runs.</p>
+
+<div class="callout info">
+  New to AIWAF? Start with the <a href="{% url 'docs:quickstart' %}" style="color: var(--link); text-decoration: underline;">Quickstart</a> - you'll have it running in about two minutes.
+</div>
+
+<h2>What's in this section</h2>
+<ul>
+  <li><strong>Quickstart</strong> - install the package and add the middleware in two lines</li>
+  <li><strong>Flask guide</strong> - full walkthrough for Flask apps, including config options</li>
+  <li><strong>FastAPI guide</strong> - full walkthrough for FastAPI apps, including async considerations</li>
+  <li><strong>Configuration</strong> - every environment variable and middleware option</li>
+  <li><strong>Attack coverage</strong> - which attack types are caught by which version</li>
+</ul>
+
+{% endblock %}

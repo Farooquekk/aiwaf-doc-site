@@ -1,0 +1,43 @@
+{% extends "docs/_base.html" %}
+{% block title %}Flask Guide - AIWAF{% endblock %}
+{% block docs_content %}
+
+<h1>Flask integration</h1>
+<p class="docs-lede">AIWAF wraps your Flask app's WSGI callable directly, so it sees every request before Flask's routing does.</p>
+
+<h2>Basic setup</h2>
+<div class="code-block"><pre><code>from flask import Flask
+from aiwaf import AIWAFMiddleware
+
+app = Flask(__name__)
+app.wsgi_app = AIWAFMiddleware(app.wsgi_app)
+
+@app.route("/")
+def index():
+    return "protected by aiwaf"</code></pre></div>
+
+<h2>Passing configuration</h2>
+<p>The middleware accepts the same options whether set via environment variables or passed directly:</p>
+<div class="code-block"><pre><code>app.wsgi_app = AIWAFMiddleware(
+    app.wsgi_app,
+    rate_limit=100,        # requests per minute per IP
+    ml_threshold=0.85,     # anomaly score cutoff, 0-1
+    exclude_paths=["/healthz", "/static/*"],
+)</code></pre></div>
+
+<h2>Reading block decisions in your app</h2>
+<p>If a request is allowed through but flagged with a low confidence score, AIWAF attaches the decision to the WSGI environ so you can log it:</p>
+<div class="code-block"><pre><code>from flask import request
+
+@app.route("/checkout", methods=["POST"])
+def checkout():
+    verdict = request.environ.get("aiwaf.verdict")
+    if verdict and verdict["score"] > 0.5:
+        logger.warning("elevated risk request", extra=verdict)
+    ...</code></pre></div>
+
+<div class="callout warning">
+  <code>exclude_paths</code> skips the entire pipeline for matched routes, including rate limiting. Use it for health checks and static assets only - not for anything that accepts user input.
+</div>
+
+{% endblock %}

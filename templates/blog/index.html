@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Blog - AIWAF{% endblock %}
+{% block content %}
+
+<section class="section reveal" style="border-top: none; padding-top: 64px;">
+  <div class="section-head" style="margin: 0 auto 40px; max-width: 760px;">
+    <div class="section-eyebrow">BLOG</div>
+    <h2>Project updates &amp; security notes.</h2>
+    <p>Release notes, write-ups on new attack coverage, and the occasional deep dive into how the ML layer works.</p>
+    {% if user.is_authenticated %}
+      <p style="margin-top: 16px;">
+        <a href="{% url 'blog:post_create' %}" class="btn btn-primary btn-small">Write a post</a>
+        <a href="{% url 'blog:my_posts' %}" class="nav-link" style="margin-left: 10px;">My posts</a>
+      </p>
+    {% endif %}
+  </div>
+
+  {% if tags %}
+  <div class="blog-filter" style="max-width: 760px; margin-left: auto; margin-right: auto;">
+    <a href="{% url 'blog:index' %}" class="blog-tag {% if not active_tag %}active{% endif %}">All</a>
+    {% for tag in tags %}
+    <a href="?tag={{ tag.slug }}" class="blog-tag {% if active_tag == tag.slug %}active{% endif %}">{{ tag.name }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="blog-list">
+    {% for post in posts %}
+    <a href="{% url 'blog:detail' post.slug %}" class="blog-card">
+      <div class="blog-card-date">{{ post.published_at|date:"M j, Y" }}</div>
+      <h3>{{ post.title }}</h3>
+      {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
+      {% if post.tags.all %}
+      <div class="blog-card-tags">
+        {% for tag in post.tags.all %}<span>{{ tag.name }}</span>{% endfor %}
+      </div>
+      {% endif %}
+    </a>
+    {% empty %}
+    <div class="blog-empty">No posts published yet. Check back soon.</div>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,9 @@
+Hello,
+
+Thank you for signing up for AI-BASED-WAF.
+
+To confirm your email address and activate your account, please visit the following link:
+{{ activate_url }}
+
+---
+AI-BASED WEB APPLICATION FIREWALL

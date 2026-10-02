@@ -1,0 +1,11 @@
+Django>=5.0
+django-allauth
+requests
+psycopg2-binary
+redis
+django-redis
+whitenoise
+gunicorn
+python-decouple
+mistune
+dj-database-url

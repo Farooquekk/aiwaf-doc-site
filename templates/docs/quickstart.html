@@ -1,0 +1,47 @@
+{% extends "docs/_base.html" %}
+{% block title %}Quickstart - AIWAF{% endblock %}
+{% block docs_content %}
+
+<h1>Quickstart</h1>
+<p class="docs-lede">Two ways to run AIWAF, depending on what you're protecting.</p>
+
+<div class="callout info">
+  <strong>Not sure which one?</strong> If your app isn't Python, or you'd rather not touch app code at all, use Docker (v2). If you have a Flask/FastAPI app and want an in-process middleware, use the v1 path below.
+</div>
+
+<h2>Option A - Docker reverse proxy (v2, any language)</h2>
+<p>Runs in front of your app as a gateway. Works regardless of what your app is written in.</p>
+<div class="code-block"><pre><code>docker compose up -d</code></pre></div>
+<p>Full setup, directory structure, and configuration in the <a href="{% url 'docs:docker' %}">Docker deployment guide</a>.</p>
+
+<h2>Option B - Python middleware (v1, Flask/FastAPI only)</h2>
+<p>Install the package and add two lines to your app.</p>
+<div class="code-block"><pre><code>pip install ai-based-waf</code></pre></div>
+
+<h3>Flask</h3>
+<div class="code-block"><pre><code>from flask import Flask
+from aiwaf import AIWAFMiddleware
+
+app = Flask(__name__)
+app.wsgi_app = AIWAFMiddleware(app.wsgi_app)</code></pre></div>
+
+<h3>FastAPI</h3>
+<div class="code-block"><pre><code>from fastapi import FastAPI
+from aiwaf import AIWAFASGIMiddleware
+
+app = FastAPI()
+app.add_middleware(AIWAFASGIMiddleware)</code></pre></div>
+
+<h2>Verify it's working</h2>
+<p>Either way, send a request with an obvious attack pattern and confirm you get a 403 back:</p>
+<div class="code-block"><pre><code>curl "http://localhost:8000/?id=1' OR '1'='1"
+# → 403 Forbidden - blocked by rule engine (SQLi pattern)</code></pre></div>
+
+<h2>Next steps</h2>
+<ul>
+  <li>Read the full <a href="{% url 'docs:docker' %}">Docker deployment guide</a> for the v2 reverse proxy setup</li>
+  <li>Or the <a href="{% url 'docs:flask' %}">Flask guide</a> / <a href="{% url 'docs:fastapi' %}">FastAPI guide</a> for the v1 middleware</li>
+  <li>Check <a href="{% url 'docs:attacks' %}">attack coverage</a> to see what's caught by default</li>
+</ul>
+
+{% endblock %}

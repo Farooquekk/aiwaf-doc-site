@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Roadmap - AIWAF{% endblock %}
+{% block content %}
+<section class="section" style="border-top: none; padding-top: 64px;">
+  <div class="section-head">
+    <div class="section-eyebrow">ROADMAP</div>
+    <h2>Where AIWAF is headed.</h2>
+    <p>v1 and v2 are stable and in production use. See the version-by-version breakdown on the <a href="{% url 'versions:index' %}" style="color: var(--link);">Versions</a> page.</p>
+  </div>
+
+  <div class="release-card spotlight-card" style="max-width: 640px; margin: 0 auto;">
+    <div class="release-card-head">
+      <span style="font-size: 16px; font-weight: 600;">Get notified</span>
+    </div>
+    <p class="summary">Leave your email and we'll let you know the moment v3 or the hosted SaaS platform ships. No spam, no other emails.</p>
+
+    <form method="post" class="site-form">
+      {% csrf_token %}
+      <div class="field">
+        <label for="{{ form.email.id_for_label }}">Email</label>
+        {{ form.email }}
+        {{ form.email.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.version_interest.id_for_label }}">What are you interested in?</label>
+        {{ form.version_interest }}
+        {{ form.version_interest.errors }}
+      </div>
+      <button type="submit" class="btn btn-primary">Join the waitlist</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

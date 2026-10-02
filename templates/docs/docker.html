@@ -1,0 +1,123 @@
+{% extends "docs/_base.html" %}
+{% block title %}Docker Deployment - AIWAF{% endblock %}
+{% block docs_content %}
+
+<h1>Docker deployment <span style="font-family:var(--mono-def);font-size:14px;color:var(--link);font-weight:600;">v2</span></h1>
+<p class="docs-lede">AIWAF v2 runs as a language-agnostic reverse proxy gateway. It sits in front of your app - written in any language - and inspects every request before forwarding safe traffic downstream. No code changes to your app required.</p>
+
+<div class="callout info">
+  This is the recommended path for new deployments. If you specifically want an in-process Python middleware instead of a proxy, see the <a href="{% url 'docs:flask' %}" style="color: var(--link);">v1 Flask</a> or <a href="{% url 'docs:fastapi' %}" style="color: var(--link);">v1 FastAPI</a> guides.
+</div>
+
+<h2>Why it works with any language</h2>
+<p>Because the gateway sits at the network perimeter and inspects raw HTTP, your backend's language or framework doesn't matter. It's been used in front of:</p>
+<ul>
+  <li>Node.js - Express, NestJS</li>
+  <li>PHP - Laravel, WordPress, Symfony</li>
+  <li>Go - Gin, Fiber</li>
+  <li>Java - Spring Boot, Quarkus</li>
+  <li>Python - Django, FastAPI, Flask</li>
+  <li>C# - ASP.NET Core</li>
+  <li>Ruby on Rails</li>
+</ul>
+
+<h2>How a request flows through it</h2>
+<div class="code-block"><pre><code>Client Request → Feature Extractor (75+ signals) → Multi-Model ML Pipeline
+                                                      - Random Forest / XGBoost
+                                                      - Isolation Forest
+                                                      - Deep Autoencoder
+                                                            |
+                                          Score &gt; Threshold? ──yes──▶ 403 Forbidden
+                                                            |
+                                                            no
+                                                            ▼
+                                              Forwarded to your app, any language
+                                                            |
+                                                            ▼
+                                        Logged to the real-time SOC dashboard (port 8501)</code></pre></div>
+
+<h2>Directory structure</h2>
+<div class="code-block"><pre><code>ai_based_waf_v2/
+├── 07_proxy/
+│   └── 01_aiwaf_reverse_proxy.py   # Reverse proxy gateway engine
+├── 10_soc_dashboard/
+│   └── app.py                      # Streamlit SOC visualizer
+├── models/
+│   ├── binary_random_forest.pkl    # Supervised attack classifier
+│   ├── isolation_forest.pkl        # Outlier detector
+│   ├── autoencoder.pkl             # Zero-day reconstruction model
+│   ├── feature_names.pkl           # Feature schema (75 features)
+│   └── label_encoder.pkl           # Category encoder
+├── logs/
+│   └── waf_decisions.log           # Shared telemetry logs
+├── Dockerfile
+├── docker-compose.yml
+└── requirements.txt</code></pre></div>
+
+<h2>docker-compose.yml</h2>
+<p>Three services: your app, the AIWAF proxy gateway, and the SOC dashboard.</p>
+<div class="code-block"><pre><code>services:
+  target_app:
+    build: .
+    container_name: aiwaf_target_app
+    command: ["python", "your_app_entrypoint.py"]
+    networks: [aiwaf_network]
+
+  aiwaf_proxy:
+    build: .
+    container_name: aiwaf_proxy_gateway
+    command: ["python", "07_proxy/01_aiwaf_reverse_proxy.py", "--port", "8000", "--target", "http://target_app:5000"]
+    environment:
+      - TARGET_APP_URL=http://target_app:5000
+      - AIWAF_THRESHOLD=0.75
+      - AIWAF_RATE_MAX=20
+      - AIWAF_RATE_WINDOW=60
+    ports: ["8000:8000"]
+    depends_on: [target_app]
+    networks: [aiwaf_network]
+
+  soc_dashboard:
+    build: .
+    container_name: aiwaf_soc_dashboard
+    command: ["streamlit", "run", "10_soc_dashboard/app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    ports: ["8501:8501"]
+    depends_on: [aiwaf_proxy]
+    networks: [aiwaf_network]
+
+networks:
+  aiwaf_network:
+    driver: bridge</code></pre></div>
+
+<div class="code-block"><pre><code>docker compose up -d
+docker compose ps</code></pre></div>
+
+<h2>Environment variables</h2>
+<table>
+  <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>TARGET_APP_URL</code></td><td><code>http://target_app:5000</code></td><td>Downstream host/port to forward legitimate traffic to</td></tr>
+    <tr><td><code>AIWAF_THRESHOLD</code></td><td><code>0.75</code></td><td>Confidence cutoff (0.0-1.0). Scores above this trigger a 403 block</td></tr>
+    <tr><td><code>AIWAF_RATE_MAX</code></td><td><code>20</code></td><td>Max requests per client IP within the rate window</td></tr>
+    <tr><td><code>AIWAF_RATE_WINDOW</code></td><td><code>60</code></td><td>Sliding rate-limiting window, in seconds</td></tr>
+    <tr><td><code>AIWAF_DRY_RUN</code></td><td><code>False</code></td><td>When true, logs detections without actually blocking requests</td></tr>
+  </tbody>
+</table>
+
+<h2>Protecting an app outside Docker</h2>
+<p>To put AIWAF in front of something already running on your host machine or a remote server, point <code>TARGET_APP_URL</code> at it instead of a container name:</p>
+<div class="code-block"><pre><code># App running on your host machine, e.g. a Node.js app on port 3000
+TARGET_APP_URL=http://host.docker.internal:3000
+
+# A remote server
+TARGET_APP_URL=https://api.internal-domain.com</code></pre></div>
+
+<h2>The SOC dashboard</h2>
+<p>Runs on port <code>8501</code>, reading structured JSON logs the proxy writes as it works:</p>
+<ul>
+  <li>Live traffic volume, pass/block ratio, and inference latency (sub-10ms)</li>
+  <li>Attack breakdown by category - SQLi, XSS, path traversal, command injection, anomaly triggers</li>
+  <li>Confidence distribution across incoming payloads</li>
+  <li>Repeat-offender IP tracking and rate-limit violations</li>
+</ul>
+
+{% endblock %}
